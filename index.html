@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>能源告別式 ENERGY FUNERAL — 木材篇</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: 復古明體、打字機字體、手寫體 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&family=Special+Elite&family=IBM+Plex+Mono:wght@400;600;700&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper-cream: #f2e8d5;
+      --paper-kraft: #d9c3a3;
+      --ink-black: #161412;
+      --forest-bg: #122119;
+      --dry-bg: #1e1812;
+      --forest-green: #2d5a3f;
+      --leaf-light: #7da67d;
+      --wood-brown: #6e4a2e;
+      --warn-orange: #c84b28;
+      --mustard: #d9a02b;
+      --tape-color: rgba(235, 224, 190, 0.72);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--forest-bg);
+      color: var(--paper-cream);
+      font-family: 'Noto Serif TC', serif;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+      transition: background-color 1.1s ease;
+    }
+
+    /* 枯葉與土褐轉場狀態：象徵森林資源消耗 */
+    body.state-deforest {
+      background-color: var(--dry-bg);
+    }
+
+    /* 孔版印刷與復古顆粒濾鏡 */
+    .grain-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.14;
+      background-image: radial-gradient(rgba(255,255,255,0.55) 0.5px, transparent 0.5px),
+                        radial-gradient(rgba(0,0,0,0.8) 0.5px, transparent 0.5px);
+      background-size: 6px 6px;
+      background-position: 0 0, 3px 3px;
+      mix-blend-mode: overlay;
+    }
+
+    .halftone-bg {
+      background-image: radial-gradient(rgba(22, 20, 18, 0.14) 1px, transparent 0);
+      background-size: 8px 8px;
+    }
+
+    .font-mono-type { font-family: 'Special Elite', 'IBM Plex Mono', monospace; }
+    .font-hand { font-family: 'Caveat', 'Noto Serif TC', cursive; }
+
+    /* 牛皮紙與再生紙質感 */
+    .paper-sheet {
+      background-color: var(--paper-cream);
+      color: var(--ink-black);
+      background-image:
+        linear-gradient(90deg, rgba(110,74,46,0.06) 1px, transparent 1px),
+        linear-gradient(rgba(110,74,46,0.06) 1px, transparent 1px),
+        radial-gradient(circle at 20% 20%, rgba(255,255,255,0.4), transparent 60%),
+        radial-gradient(circle at 80% 80%, rgba(45,90,63,0.12), transparent 60%);
+      background-size: 28px 28px, 28px 28px, 100% 100%, 100% 100%;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.65), inset 0 0 40px rgba(100,75,45,0.16);
+      position: relative;
+    }
+
+    .paper-kraft {
+      background-color: #e6d5b8;
+      background-image:
+        radial-gradient(circle at 85% 15%, rgba(217,160,43,0.18), transparent 55%),
+        radial-gradient(circle at 15% 85%, rgba(110,74,46,0.18), transparent 60%);
+    }
+
+    /* 紙膠帶效果 */
+    .masking-tape {
+      position: absolute;
+      width: 110px;
+      height: 28px;
+      background: var(--tape-color);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+      border-left: 2px dashed rgba(0,0,0,0.08);
+      border-right: 2px dashed rgba(0,0,0,0.08);
+      backdrop-filter: blur(1px);
+      z-index: 20;
+    }
+
+    /* 撕紙鋸齒邊緣 */
+    .torn-top {
+      clip-path: polygon(
+        0% 12px, 4% 2px, 9% 14px, 15% 4px, 21% 13px, 27% 3px, 34% 12px,
+        40% 2px, 46% 14px, 53% 4px, 60% 13px, 67% 2px, 74% 12px, 81% 3px,
+        88% 14px, 94% 4px, 100% 11px, 100% 100%, 0% 100%
+      );
+    }
+
+    /* 橘紅色印章 */
+    .stamp {
+      border: 4px solid var(--warn-orange);
+      color: var(--warn-orange);
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      display: inline-block;
+      transform: rotate(-11deg);
+      opacity: 0.9;
+      box-shadow: inset 0 0 0 2px var(--warn-orange);
+      mix-blend-mode: multiply;
+    }
+
+    .stamp-animate {
+      animation: stampSlam 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes stampSlam {
+      0% { transform: scale(2.8) rotate(-26deg); opacity: 0; }
+      70% { transform: scale(0.92) rotate(-9deg); opacity: 0.95; }
+      100% { transform: scale(1) rotate(-11deg); opacity: 0.9; }
+    }
+
+    /* 打字機游標 */
+    .cursor-blink::after {
+      content: '█';
+      color: var(--warn-orange);
+      margin-left: 4px;
+      animation: blink 0.9s steps(2, start) infinite;
+    }
+    @keyframes blink { to { opacity: 0; } }
+
+    /* 幕次切換 */
+    .act-section {
+      display: none;
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
+    .act-section.active {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* 落葉飄落動畫 */
+    .falling-leaf {
+      position: fixed;
+      top: -30px;
+      pointer-events: none;
+      z-index: 40;
+      opacity: 0.72;
+      animation: leafFall linear infinite;
+    }
+    @keyframes leafFall {
+      0% { transform: translateY(-20px) rotate(0deg) translateX(0); opacity: 0; }
+      15% { opacity: 0.8; }
+      50% { transform: translateY(50vh) rotate(160deg) translateX(35px); }
+      85% { opacity: 0.65; }
+      100% { transform: translateY(105vh) rotate(320deg) translateX(-25px); opacity: 0; }
+    }
+
+    /* 案發現場熱點 */
+    .crime-hotspot {
+      position: absolute;
+      cursor: pointer;
+      transition: transform 0.25s ease, filter 0.25s ease;
+      z-index: 15;
+    }
+    .crime-hotspot:hover {
+      transform: scale(1.08);
+      filter: drop-shadow(0 0 14px rgba(217, 160, 43, 0.9));
+    }
+    .hotspot-pulse {
+      animation: pulseRing 2.1s infinite;
+    }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(217, 160, 43, 0.75); }
+      70% { box-shadow: 0 0 0 14px rgba(217, 160, 43, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(217, 160, 43, 0); }
+    }
+
+    /* 放大鏡光暈 */
+    .magnifier-lens {
+      position: absolute;
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      border: 3px solid rgba(217, 160, 43, 0.72);
+      box-shadow: 0 0 0 9999px rgba(10, 18, 12, 0.56), inset 0 0 28px rgba(217, 160, 43, 0.22);
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      z-index: 12;
+      transition: opacity 0.2s ease;
+    }
+
+    /* 燭火搖曳 */
+    .candle-flame {
+      transform-origin: bottom center;
+      animation: flicker 1.8s infinite ease-in-out alternate;
+    }
+    .candle-flame-slow {
+      transform-origin: bottom center;
+      animation: flicker 2.5s infinite ease-in-out alternate-reverse;
+    }
+    @keyframes flicker {
+      0% { transform: scale(1, 1) rotate(-2deg); opacity: 0.92; }
+      35% { transform: scale(0.92, 1.12) rotate(3deg); opacity: 1; }
+      65% { transform: scale(1.06, 0.95) rotate(-1deg); opacity: 0.86; }
+      100% { transform: scale(0.96, 1.08) rotate(2deg); opacity: 0.96; }
+    }
+
+    /* 手繪橘紅圈選 */
+    .red-circle-highlight {
+      border: 3px solid var(--warn-orange);
+      border-radius: 52% 48% 45% 55% / 48% 55% 45% 52%;
+      box-shadow: 2px 1px 0 rgba(200, 75, 40, 0.28);
+    }
+
+    /* 樹木年輪旋轉顯現 */
+    .tree-ring-spin {
+      animation: slowSpin 42s linear infinite;
+    }
+    @keyframes slowSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* 種子發芽生長動畫 */
+    .sprout-grow {
+      transform-origin: bottom center;
+      transform: scaleY(0);
+      opacity: 0;
+      transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.8s ease;
+    }
+    .sprout-grow.alive {
+      transform: scaleY(1);
+      opacity: 1;
+    }
+
+    /* 按鈕樣式 */
+    .btn-noir {
+      background: var(--ink-black);
+      color: var(--paper-cream);
+      border: 2px solid var(--ink-black);
+      box-shadow: 5px 5px 0 var(--warn-orange);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+    .btn-noir:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 7px 7px 0 var(--warn-orange);
+      background: #23201d;
+    }
+    .btn-mustard {
+      background: var(--mustard);
+      color: var(--ink-black);
+      border: 2px solid var(--ink-black);
+      box-shadow: 5px 5px 0 var(--ink-black);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn-mustard:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 7px 7px 0 var(--ink-black);
+    }
+
+    /* 拍立得卡片 */
+    .polaroid {
+      background: #faf5e9;
+      color: var(--ink-black);
+      padding: 12px 12px 22px 12px;
+      box-shadow: 0 12px 26px rgba(0,0,0,0.55);
+      border: 1px solid rgba(0,0,0,0.12);
+      position: relative;
+      transition: transform 0.25s ease;
+    }
+    .polaroid:hover {
+      transform: scale(1.04) rotate(0deg) !important;
+      z-index: 30;
+    }
+
+    /* 森林覆蓋指示條 */
+    .forest-level-bar {
+      transition: width 1.6s ease-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <div class="grain-overlay"></div>
+
+  <!-- 輕量落葉飄落層 -->
+  <div id="fallingLeavesContainer" aria-hidden="true"></div>
+
+  <!-- 頂部偵探檔案導覽列 -->
+  <header class="sticky top-0 z-50 bg-[#101c15]/95 backdrop-blur border-b-2 border-[#d9a02b]/40 px-4 py-3">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-[#2d5a3f] text-[#f2e8d5] font-black text-sm shadow">
+          🪵
+        </span>
+        <div>
+          <p class="font-mono-type text-[11px] tracking-[0.2em] text-[#d9a02b] leading-none">CASE FILE #003</p>
+          <h1 class="text-sm sm:text-base font-black tracking-wider text-[#f2e8d5]">能源告別式 ENERGY FUNERAL</h1>
+        </div>
+      </div>
+
+      <nav id="progressNav" class="flex items-center gap-1 sm:gap-2 text-[11px] sm:text-xs font-mono-type">
+        <button onclick="goToAct(1)" data-nav="1" class="nav-pill px-2 py-1 rounded border border-[#d9a02b] bg-[#d9a02b] text-[#161412] font-bold">I.通知</button>
+        <button onclick="goToAct(2)" data-nav="2" class="nav-pill px-2 py-1 rounded border border-[#f2e8d5]/30 text-[#f2e8d5]/60">II.現場</button>
+        <button onclick="goToAct(3)" data-nav="3" class="nav-pill px-2 py-1 rounded border border-[#f2e8d5]/30 text-[#f2e8d5]/60">III.證據</button>
+        <button onclick="goToAct(4)" data-nav="4" class="nav-pill px-2 py-1 rounded border border-[#f2e8d5]/30 text-[#f2e8d5]/60">IV.真相</button>
+        <button onclick="goToAct(5)" data-nav="5" class="nav-pill px-2 py-1 rounded border border-[#f2e8d5]/30 text-[#f2e8d5]/60">V.告別</button>
+        <button onclick="goToAct(6)" data-nav="6" class="nav-pill px-2 py-1 rounded border border-[#f2e8d5]/30 text-[#f2e8d5]/60">VI.承諾</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="flex-1 w-full max-w-6xl mx-auto px-4 py-6 sm:py-10">
+
+    <!-- ==================== 第一幕：木材資源死亡通知 ==================== -->
+    <section id="act-1" class="act-section active">
+      <div class="relative max-w-3xl mx-auto paper-sheet torn-top p-6 sm:p-12 rounded-sm overflow-hidden">
+        <div class="masking-tape -top-3 left-6 -rotate-6"></div>
+        <div class="masking-tape -top-3 right-8 rotate-12"></div>
+
+        <!-- 背景淡化年輪插畫 -->
+        <svg viewBox="0 0 200 200" class="tree-ring-spin w-64 h-64 absolute -bottom-20 -right-16 opacity-10 pointer-events-none">
+          <circle cx="100" cy="100" r="90" fill="none" stroke="#6e4a2e" stroke-width="3"/>
+          <circle cx="100" cy="100" r="70" fill="none" stroke="#6e4a2e" stroke-width="2.5" stroke-dasharray="8 6"/>
+          <circle cx="100" cy="100" r="50" fill="none" stroke="#6e4a2e" stroke-width="2"/>
+          <circle cx="100" cy="100" r="30" fill="none" stroke="#6e4a2e" stroke-width="2"/>
+          <circle cx="100" cy="100" r="12" fill="#6e4a2e"/>
+        </svg>
+
+        <!-- 報頭 -->
+        <div class="border-b-4 border-double border-[#161412] pb-4 mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-2 relative z-10">
+          <div>
+            <p class="font-mono-type text-xs tracking-[0.28em] text-[#2d5a3f] font-bold">OFFICIAL OBITUARY & CASE NOTICE</p>
+            <p class="text-xs text-[#161412]/70 mt-1">能源調查局特別公報・第三章檔案 EF-2026-WD</p>
+          </div>
+          <div class="text-right font-mono-type text-xs text-[#161412]/80">
+            <p>DATE: 2026 / 12 / 17</p>
+            <p>STATUS: <span class="text-[#c84b28] font-bold">UNSOLVED</span></p>
+          </div>
+        </div>
+
+        <!-- 標題與樹樁年輪插畫 -->
+        <div class="relative text-center my-6 sm:my-8 z-10">
+          <div class="hidden sm:block absolute -right-2 -top-4 stamp text-sm">
+            極機密 CONFIDENTIAL
+          </div>
+          <div class="inline-flex items-center justify-center w-20 h-20 rounded-full border-2 border-[#161412] bg-[#d9a02b] mb-4 shadow-[4px_4px_0_#161412]">
+            <svg viewBox="0 0 64 64" class="w-12 h-12" fill="none" stroke="#161412" stroke-width="2.5">
+              <ellipse cx="32" cy="24" rx="20" ry="9" fill="#e6d5b8"/>
+              <ellipse cx="32" cy="24" rx="13" ry="5.5" stroke="#6e4a2e" stroke-width="1.8"/>
+              <ellipse cx="32" cy="24" rx="6" ry="2.5" stroke="#6e4a2e" stroke-width="1.8"/>
+              <path d="M12 24 L10 46 Q32 54 54 46 L52 24" fill="#6e4a2e"/>
+            </svg>
+          </div>
+          <h2 class="text-4xl sm:text-6xl font-black tracking-wider text-[#161412] leading-tight">
+            能源告別式
+          </h2>
+          <p class="font-mono-type text-sm sm:text-lg tracking-[0.22em] text-[#2d5a3f] font-bold mt-2">
+            木材篇 &nbsp;THE DEATH OF WOOD
+          </p>
+        </div>
+
+        <!-- 復古黑框訃聞內文 -->
+        <div class="border-4 border-[#161412] p-5 sm:p-8 bg-[#e0d2b6]/70 halftone-bg relative my-6 z-10">
+          <div class="absolute top-2 left-2 w-4 h-4 border-t-2 border-l-2 border-[#161412]"></div>
+          <div class="absolute top-2 right-2 w-4 h-4 border-t-2 border-r-2 border-[#161412]"></div>
+          <div class="absolute bottom-2 left-2 w-4 h-4 border-b-2 border-l-2 border-[#161412]"></div>
+          <div class="absolute bottom-2 right-2 w-4 h-4 border-b-2 border-r-2 border-[#161412]"></div>
+
+          <p id="openingTypewriter" class="text-lg sm:text-2xl leading-relaxed font-bold text-[#161412] min-h-[6rem] cursor-blink"></p>
+          <p class="font-hand text-xl sm:text-2xl text-[#c84b28] mt-4 text-right -rotate-1">
+            — 偵探留：那些年輪沒說話，但垃圾桶已經招供了。
+          </p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 relative z-10">
+          <p class="font-mono-type text-xs text-[#161412]/70">
+            * 本案預計花費 2–3 分鐘完成書房、辦公室與餐桌勘驗
+          </p>
+          <button onclick="startInvestigation()" class="btn-noir px-8 py-4 rounded-sm text-lg font-black tracking-widest flex items-center gap-3 w-full sm:w-auto justify-center">
+            <span>展開調查</span>
+            <span class="font-mono-type text-sm">→</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 第二幕：案發現場 ==================== -->
+    <section id="act-2" class="act-section">
+      <div class="mb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <p class="font-mono-type text-xs text-[#d9a02b] tracking-[0.25em]">ACT II — THE CRIME SCENE</p>
+          <h2 class="text-2xl sm:text-4xl font-black text-[#f2e8d5]">案發現場：書房・辦公區・餐桌</h2>
+          <p class="text-sm sm:text-base text-[#f2e8d5]/80 mt-1">移動放大鏡探索房間，點擊發光的 <span class="text-[#d9a02b] font-bold">9 個嫌疑物件</span>，誠實回答偵探的提問。</p>
+        </div>
+        <div class="flex items-center gap-3 bg-[#2d5a3f] border-2 border-[#f2e8d5] px-4 py-2 rounded-sm shadow-[4px_4px_0_#000]">
+          <span class="font-mono-type text-xs">勘驗進度</span>
+          <span id="sceneProgressText" class="font-mono-type text-lg font-bold text-[#d9a02b]">0 / 9</span>
+        </div>
+      </div>
+
+      <!-- 互動場景畫布 -->
+      <div id="crimeSceneContainer" class="relative w-full aspect-[16/10] sm:aspect-[16/9] min-h-[420px] rounded-sm border-4 border-[#f2e8d5] overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.8)] bg-[#122119] select-none">
+        <div id="magnifierLens" class="magnifier-lens opacity-0 hidden sm:block"></div>
+
+        <!-- SVG 復古剪紙拼貼書房 / 辦公室 / 餐桌空間 -->
+        <svg viewBox="0 0 1000 560" class="w-full h-full object-cover" preserveAspectRatio="xMidYMid slice">
+          <rect x="0" y="0" width="335" height="410" fill="#1b3326"/>
+          <rect x="335" y="0" width="330" height="410" fill="#233d2e"/>
+          <rect x="665" y="0" width="335" height="410" fill="#182c21"/>
+          <line x1="335" y1="0" x2="335" y2="410" stroke="#101c15" stroke-width="6"/>
+          <line x1="665" y1="0" x2="665" y2="410" stroke="#101c15" stroke-width="6"/>
+          <!-- 木地板 -->
+          <rect x="0" y="410" width="1000" height="150" fill="#3b291b"/>
+          <line x1="0" y1="410" x2="1000" y2="410" stroke="#161412" stroke-width="5"/>
+          <!-- 空間標籤 -->
+          <text x="167" y="42" text-anchor="middle" fill="#d9a02b" opacity="0.7" font-family="IBM Plex Mono" font-size="14" font-weight="bold">OFFICE / 辦公書房</text>
+          <text x="500" y="42" text-anchor="middle" fill="#d9a02b" opacity="0.7" font-family="IBM Plex Mono" font-size="14" font-weight="bold">DINING / 餐桌空間</text>
+          <text x="832" y="42" text-anchor="middle" fill="#d9a02b" opacity="0.7" font-family="IBM Plex Mono" font-size="14" font-weight="bold">LIVING / 居家回收</text>
+        </svg>
+
+        <!-- 9 個互動熱點 -->
+        <button onclick="openQuestion('paper')" id="hs-paper" class="crime-hotspot top-[14%] left-[4%]" aria-label="檢查紙張">
+          <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-md bg-[#f2e8d5]/20 border-2 border-[#d9a02b] hotspot-pulse flex flex-col items-center justify-center">
+            <span class="text-2xl">📄</span>
+            <span class="text-[10px] font-bold bg-[#161412] px-1.5 rounded text-[#d9a02b] mt-0.5">紙張</span>
+          </div>
+        </button>
+
+        <button onclick="openQuestion('printer')" id="hs-printer" class="crime-hotspot top-[18%] left-[19%]" aria-label="檢查印表機">
+          <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-md bg-[#c84b28]/25 border-2 border-[#d9a02b] hotspot-pulse flex flex-col items-center justify-center">
+            <span class="text-2xl">🖨️</span>
+            <span class="text-[10px] font-bold bg-[#161412] px-1.5 rounded text-[#d9a02b] mt-0.5">印表機</span>
+          </div>
+        </button>
+
+        <button onclick="openQuestion('pencil')" id="hs-pencil" class="crime-hotspot top-[48%] left-[12%]" aria-label="檢查鉛筆">
+          <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[#d9a02b]/25 border-2 border-[#d9a02b] hotspot-pulse flex flex-col items-center justify-center">
+            <span class="text-2xl">✏️</span>
+            <span class="text-[10px] font-bold bg-[#161412] px-1.5 rounded text-[#d9a02b] mt-0.5">鉛筆</span>
+          </div>
+        </button>
+
+        <button onclick="openQuestion('chopsticks')" id="hs-chopsticks" class="crime-hotspot top-[18%] left-[38%]" aria-label="檢查免洗筷">
+          <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-md bg-[#c84b28]/25 border-2 border-[#d9a02b] hotspot-pulse flex flex-col items-center justify-center">
+            <span class="text-2xl">🥢</span>
+            <span class="text-[10px] font-bold bg-[#161412] px-1.5 rounded text-[#d9a02b] mt-0.5">免洗筷</span>
+          </div>
+        </button>
+
+        <button onclick="openQuestion('tissue')" id="hs-tissue" class="crime-hotspot top-[24%] left-[53%]" aria-label="檢查衛生紙">
+          <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-md bg-[#f2e8d5]/25 border-2 border-[#d9a02b] hotspot-pulse flex flex-col items-center justify-center">
+            <span class="text-2xl">🧻</span>
+            <span class="text-[10px] font-bold bg-[#161412] px-1.5 rounded text-[#d9a02b] mt-0.5">衛生紙</span>
+          </div>
+        </button>
+
+        <button onclick="openQuestion('furniture')" id="hs-furniture" class="crime-hotspot bottom-[18%] left-[42%]" aria-label="檢查木製桌椅">
+          <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-md bg-[#6e4a2e]/45 border-2 border-[#d9a02b] hotspot-pulse flex flex-col items-center justify-center">
+            <span class="text-2xl">🪑</span>
+            <span class="text-[10px] font-bold bg-[#161412] px-1.5 rounded text-[#d9a02b] mt-0.5">木製桌椅</span>
+          </div>
+        </button>
+
+        <button onclick="openQuestion('bag')" id="hs-bag" class="crime-hotspot top-[18%] right-[17%]" aria-label="檢查紙袋">
+          <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-md bg-[#d9c3a3]/25 border-2 border-[#d9a02b] hotspot-pulse flex flex-col items-center justify-center">
+            <span class="text-2xl">🛍️</span>
+            <span class="text-[10px] font-bold bg-[#161412] px-1.5 rounded text-[#d9a02b] mt-0.5">紙袋</span>
+          </div>
+        </button>
+
+        <button onclick="openQuestion('box')" id="hs-box" class="crime-hotspot top-[36%] right-[4%]" aria-label="檢查紙箱">
+          <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-md bg-[#6e4a2e]/45 border-2 border-[#d9a02b] hotspot-pulse flex flex-col items-center justify-center">
+            <span class="text-2xl">📦</span>
+            <span class="text-[10px] font-bold bg-[#161412] px-1.5 rounded text-[#d9a02b] mt-0.5">紙箱</span>
+          </div>
+        </button>
+
+        <button onclick="openQuestion('trash')" id="hs-trash" class="crime-hotspot bottom-[16%] right-[13%]" aria-label="檢查垃圾桶">
+          <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-md bg-[#c84b28]/30 border-2 border-[#d9a02b] hotspot-pulse flex flex-col items-center justify-center">
+            <span class="text-2xl">🗑️</span>
+            <span class="text-[10px] font-bold bg-[#161412] px-1.5 rounded text-[#d9a02b] mt-0.5">垃圾桶</span>
+          </div>
+        </button>
+
+        <!-- 偵探即時旁白條 -->
+        <div class="absolute bottom-3 left-3 right-3 sm:right-auto sm:max-w-md bg-[#101c15]/92 border-l-4 border-[#c84b28] px-4 py-2.5 text-xs sm:text-sm text-[#f2e8d5] z-20 pointer-events-none">
+          <span class="text-[#d9a02b] font-bold">偵探筆記：</span>
+          <span id="detectiveSceneTip">從一張單面紙到一張舊椅子，每一件木製品都在訴說森林的故事。</span>
+        </div>
+      </div>
+
+      <div class="mt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <p class="text-xs sm:text-sm text-[#f2e8d5]/70">提示：完成至少 3 項勘驗即可前往證據牆（建議完成全部 9 項以獲得完整分析）。</p>
+        <button id="toEvidenceBtn" onclick="goToAct(3)" class="btn-mustard px-7 py-3 rounded-sm font-black tracking-widest text-base w-full sm:w-auto disabled:opacity-40" disabled>
+          整理證據牆 →
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 第三幕：證據蒐集 ==================== -->
+    <section id="act-3" class="act-section">
+      <div class="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <p class="font-mono-type text-xs text-[#c84b28] font-bold tracking-[0.25em]">ACT III — EVIDENCE BOARD</p>
+          <h2 class="text-2xl sm:text-4xl font-black text-[#f2e8d5]">偵探證據牆：森林消耗檔案</h2>
+          <p class="text-sm sm:text-base text-[#f2e8d5]/80 mt-1">廢紙、免洗筷與被淘汰的家具已經釘上牆面，橘紅線正在還原它們的來龍去脈。</p>
+        </div>
+        <div class="bg-[#c84b28] text-[#f2e8d5] px-4 py-2 rounded-sm font-mono-type text-xs sm:text-sm font-bold shadow-[4px_4px_0_#000]">
+          已鎖定證物：<span id="evidenceCountBadge">0</span> 件
+        </div>
+      </div>
+
+      <div id="evidenceBoard" class="relative min-h-[380px] rounded-sm border-4 border-[#6e4a2e] bg-[#2a1f16] p-6 sm:p-10 shadow-[inset_0_0_60px_rgba(0,0,0,0.85)] overflow-hidden">
+        <svg id="redStringSvg" class="absolute inset-0 w-full h-full pointer-events-none z-0"></svg>
+        <div id="evidenceGrid" class="relative z-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8"></div>
+      </div>
+
+      <div class="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <button onclick="goToAct(2)" class="px-6 py-3 rounded-sm border-2 border-[#f2e8d5]/50 text-[#f2e8d5] font-bold hover:bg-[#f2e8d5]/10 w-full sm:w-auto">
+          ← 返回案發現場
+        </button>
+        <button onclick="goToAct(4)" class="btn-noir px-8 py-3.5 rounded-sm font-black tracking-widest text-base w-full sm:w-auto">
+          偵探揭曉真相 →
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 第四幕：偵探揭曉真相 ==================== -->
+    <section id="act-4" class="act-section">
+      <div class="max-w-4xl mx-auto paper-sheet paper-kraft p-6 sm:p-10 rounded-sm">
+        <div class="masking-tape -top-3 left-10 -rotate-3"></div>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b-4 border-[#161412] pb-4 mb-6">
+          <div>
+            <p class="font-mono-type text-xs text-[#c84b28] font-bold tracking-[0.22em]">ACT IV — CASE REPORT</p>
+            <h2 class="text-2xl sm:text-4xl font-black text-[#161412]">偵探揭曉真相</h2>
+          </div>
+          <div id="caseClosedStamp" class="stamp text-sm sm:text-base self-start sm:self-center">
+            結案 CASE CLOSED
+          </div>
+        </div>
+
+        <div id="truthSummaryBox" class="mb-6 p-4 sm:p-5 bg-[#1e1812] text-[#f2e8d5] rounded-sm border-l-8 border-[#d9a02b]"></div>
+
+        <!-- 森林生命週期圖解 -->
+        <div class="mb-6 p-4 bg-[#f2e8d5] border-2 border-[#6e4a2e] rounded-sm">
+          <p class="font-mono-type text-xs font-bold text-[#2d5a3f] tracking-widest mb-3 text-center">WOOD LIFECYCLE — 木材資源的一生</p>
+          <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 text-center text-xs font-bold text-[#161412]">
+            <div class="p-2 rounded bg-[#d9e4d7] border border-[#2d5a3f]">🌱 樹木生長</div>
+            <div class="p-2 rounded bg-[#e8dcc4] border border-[#6e4a2e]">🪓 木材採伐</div>
+            <div class="p-2 rounded bg-[#e8dcc4] border border-[#6e4a2e]">🏭 加工製造</div>
+            <div class="p-2 rounded bg-[#e8dcc4] border border-[#6e4a2e]">🚚 長途運輸</div>
+            <div class="p-2 rounded bg-[#f5e3c1] border border-[#d9a02b]">🖐️ 消費使用</div>
+            <div class="p-2 rounded bg-[#f2d0c4] border border-[#c84b28]">♻️ 廢棄/回收</div>
+          </div>
+          <p class="text-xs text-[#161412]/80 mt-3 leading-relaxed">
+            木材與紙製品的誕生不只依賴森林本身，在<strong>製漿、漂白、切割、烘乾與長途運輸</strong>的過程中，也同步消耗大量水資源、電力與燃料。延長物品壽命與妥善回收，才能減少整條供應鏈的負擔。
+          </p>
+        </div>
+
+        <div id="truthAnalysisList" class="space-y-4"></div>
+
+        <div class="mt-6 pt-6 border-t-2 border-dashed border-[#161412]/40 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <p class="font-hand text-xl text-[#c84b28]">「當樹倒下成為木屑與紙片，我們該為它們辦一場真正的告別式。」</p>
+          <button onclick="goToAct(5)" class="btn-noir px-8 py-3.5 rounded-sm font-black tracking-widest w-full sm:w-auto">
+            前往木材資源告別式 →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 第五幕：木材資源告別式 ==================== -->
+    <section id="act-5" class="act-section">
+      <div class="max-w-4xl mx-auto bg-[#17120e] border-4 border-[#d9a02b]/40 rounded-sm p-6 sm:p-10 shadow-[0_24px_60px_rgba(0,0,0,0.9)] relative overflow-hidden">
+        <div class="text-center mb-4">
+          <p class="font-mono-type text-xs text-[#d9a02b] tracking-[0.3em]">ACT V — THE FUNERAL</p>
+          <h2 class="text-3xl sm:text-5xl font-black text-[#f2e8d5] mt-1">木材資源告別式</h2>
+        </div>
+
+        <!-- 森林覆蓋變化條 -->
+        <div class="max-w-md mx-auto mb-6">
+          <div class="flex justify-between text-[11px] font-mono-type text-[#7da67d] mb-1">
+            <span>森林資源保留狀態</span>
+            <span id="forestLevelPercent">100%</span>
+          </div>
+          <div class="w-full h-3 bg-[#2a211b] rounded-full overflow-hidden border border-[#d9a02b]/40">
+            <div id="forestLevelBar" class="forest-level-bar h-full bg-[#2d5a3f]" style="width: 100%;"></div>
+          </div>
+        </div>
+
+        <!-- 復古拼貼插畫：樹樁墓碑、年輪、蠟燭、枯樹、落葉、花束 -->
+        <div class="relative max-w-2xl mx-auto my-4">
+          <svg viewBox="0 0 600 320" class="w-full h-auto drop-shadow-2xl">
+            <ellipse cx="300" cy="180" rx="220" ry="110" fill="#d9a02b" opacity="0.06"/>
+            <ellipse cx="300" cy="278" rx="250" ry="26" fill="#3b291b"/>
+
+            <!-- 散落的廢棄紙張 -->
+            <rect x="74" y="256" width="58" height="30" fill="#f2e8d5" transform="rotate(-14 103 270)" stroke="#161412" stroke-width="2"/>
+            <rect x="462" y="260" width="54" height="28" fill="#e6d5b8" transform="rotate(12 489 274)" stroke="#161412" stroke-width="2"/>
+
+            <!-- 枯樹剪影 -->
+            <g transform="translate(88, 120)" stroke="#5c422c" stroke-width="5" fill="none" stroke-linecap="round">
+              <path d="M24 140 Q22 80 18 30"/>
+              <path d="M20 75 Q45 55 58 40"/>
+              <path d="M20 90 Q-6 68 -14 50"/>
+            </g>
+
+            <!-- 樹樁造型墓碑 -->
+            <path d="M210 272 L222 140 L378 140 L390 272 Z" fill="#6e4a2e" stroke="#161412" stroke-width="5"/>
+            <ellipse cx="300" cy="140" rx="78" ry="24" fill="#d9c3a3" stroke="#161412" stroke-width="4"/>
+            <ellipse cx="300" cy="140" rx="54" ry="16" fill="none" stroke="#6e4a2e" stroke-width="2"/>
+            <ellipse cx="300" cy="140" rx="30" ry="9" fill="none" stroke="#6e4a2e" stroke-width="2"/>
+            <text x="300" y="205" text-anchor="middle" fill="#f2e8d5" font-family="Special Elite, serif" font-size="30" font-weight="bold">R.I.P.</text>
+            <text x="300" y="232" text-anchor="middle" fill="#f2e8d5" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="bold">WASTED WOOD</text>
+
+            <!-- 左側蠟燭 -->
+            <rect x="148" y="206" width="22" height="62" rx="3" fill="#f2e8d5" stroke="#161412" stroke-width="2"/>
+            <path class="candle-flame" d="M159 170 C148 188, 152 204, 159 204 C166 204, 170 188, 159 170 Z" fill="#d9a02b"/>
+            <path class="candle-flame" d="M159 182 C154 192, 156 200, 159 200 C162 200, 164 192, 159 182 Z" fill="#c84b28"/>
+
+            <!-- 右側蠟燭 -->
+            <rect x="428" y="198" width="24" height="70" rx="3" fill="#f2e8d5" stroke="#161412" stroke-width="2"/>
+            <path class="candle-flame-slow" d="M440 160 C429 179, 433 196, 440 196 C447 196, 451 179, 440 160 Z" fill="#d9a02b"/>
+            <path class="candle-flame-slow" d="M440 172 C435 182, 437 191, 440 191 C443 191, 445 182, 440 172 Z" fill="#c84b28"/>
+
+            <!-- 花束 -->
+            <g transform="translate(260, 246)">
+              <circle cx="15" cy="18" r="10" fill="#c84b28"/>
+              <circle cx="38" cy="10" r="11" fill="#d9a02b"/>
+              <circle cx="62" cy="19" r="10" fill="#7da67d"/>
+              <path d="M15 26 Q38 42 62 26" stroke="#2d5a3f" stroke-width="6" fill="none"/>
+            </g>
+          </svg>
+        </div>
+
+        <!-- 客製化木材資源悼念詞 -->
+        <div class="max-w-2xl mx-auto paper-sheet paper-kraft p-6 sm:p-8 rounded-sm border-2 border-[#d9a02b]/50">
+          <p class="font-mono-type text-xs text-[#c84b28] font-bold tracking-[0.2em] mb-3 text-center">EULOGY — 木材資源悼念詞</p>
+          <p id="eulogyText" class="text-base sm:text-lg leading-loose text-[#161412] font-medium"></p>
+          <p class="text-right font-hand text-xl text-[#6e4a2e] mt-4">— 謹代表曾經站立於森林、卻在匆忙中被遺棄的每一道年輪</p>
+        </div>
+
+        <div class="mt-8 text-center">
+          <button onclick="goToAct(6)" class="btn-mustard px-8 py-4 rounded-sm font-black tracking-widest text-base sm:text-lg">
+            讓悲劇不再重演 →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 第六幕：讓悲劇不再重演 ==================== -->
+    <section id="act-6" class="act-section">
+      <div class="max-w-4xl mx-auto paper-sheet paper-kraft p-6 sm:p-10 rounded-sm">
+        <div class="masking-tape -top-3 right-12 rotate-6"></div>
+        <div class="text-center border-b-4 border-double border-[#161412] pb-5 mb-6">
+          <p class="font-mono-type text-xs text-[#2d5a3f] font-bold tracking-[0.26em]">ACT VI — THE PLEDGE</p>
+          <h2 class="text-2xl sm:text-4xl font-black text-[#161412] mt-1">讓悲劇不再重演</h2>
+          <p class="text-sm sm:text-base text-[#161412]/80 mt-2">勾選你願意從今天開始實踐的資源珍惜行動，為下一片森林種下希望。</p>
+        </div>
+
+        <div id="pledgeList" class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6"></div>
+
+        <!-- 承諾回饋框與樹苗生長動畫 -->
+        <div id="pledgeResult" class="hidden mb-6 p-5 bg-[#2d5a3f] text-[#f2e8d5] rounded-sm border-2 border-[#161412] shadow-[5px_5px_0_#161412] flex flex-col sm:flex-row items-center gap-5">
+          <svg viewBox="0 0 80 80" class="w-20 h-20 shrink-0">
+            <ellipse cx="40" cy="70" rx="26" ry="6" fill="#1e3828"/>
+            <g id="sproutSvg" class="sprout-grow">
+              <path d="M40 70 Q40 44 40 28" stroke="#f2e8d5" stroke-width="4" stroke-linecap="round"/>
+              <path d="M40 44 Q20 36 18 22 Q32 22 40 36" fill="#d9a02b"/>
+              <path d="M40 40 Q60 32 62 18 Q48 18 40 32" fill="#7da67d"/>
+            </g>
+          </svg>
+          <div id="pledgeResultText"></div>
+        </div>
+
+        <div class="text-center my-8 px-4">
+          <p class="text-xl sm:text-2xl font-black text-[#161412] leading-relaxed">
+            「我們無法讓已經倒下的樹重新站起，<br class="hidden sm:inline" />但可以決定下一份森林資源是否被善加利用。」
+          </p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+          <button onclick="submitPledge()" class="btn-noir px-8 py-4 rounded-sm font-black tracking-widest text-base w-full sm:w-auto">
+            立下資源珍惜承諾
+          </button>
+          <button onclick="restartInvestigation()" class="px-8 py-4 rounded-sm border-2 border-[#161412] font-black text-[#161412] hover:bg-[#161412]/10 w-full sm:w-auto">
+            重新調查
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 案件提問 Modal -->
+  <div id="questionModal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <div class="relative max-w-lg w-full paper-sheet p-6 sm:p-8 rounded-sm border-4 border-[#161412]">
+      <div class="masking-tape -top-3 left-6 -rotate-3"></div>
+      <div class="flex items-start justify-between gap-4 mb-4">
+        <div class="flex items-center gap-3">
+          <span id="modalIcon" class="text-4xl"></span>
+          <div>
+            <p class="font-mono-type text-[11px] text-[#c84b28] font-bold tracking-widest">SUSPECT QUESTIONING</p>
+            <h3 id="modalTitle" class="text-xl font-black text-[#161412]"></h3>
+          </div>
+        </div>
+        <button onclick="closeQuestionModal()" class="text-[#161412] font-black text-xl px-2 hover:text-[#c84b28]">✕</button>
+      </div>
+      <p id="modalQuestion" class="text-lg font-bold text-[#161412] leading-relaxed mb-6"></p>
+      <div id="modalOptions" class="space-y-3"></div>
+    </div>
+  </div>
+
+  <footer class="border-t border-[#f2e8d5]/15 py-5 px-4 text-center text-xs font-mono-type text-[#f2e8d5]/50">
+    ENERGY FUNERAL © 2026 — 能源告別式：第三章「木材篇」｜互動式敘事與環境教育企劃
+  </footer>
+
+  <script>
+    // 9 個木材資源嫌疑物件
+    const ITEMS = [
+      {
+        id: 'paper',
+        name: '紙張',
+        icon: '📄',
+        tag: '單面浪費',
+        question: '你是否經常只使用紙張的一面就直接丟棄？',
+        options: [
+          { label: '是，背面留白看起來比較乾淨', waste: true, note: '偵探搖頭：每張只用一半的紙，等於讓樹木白忙了兩趟。' },
+          { label: '偶爾忘記留作計算紙或便條紙', waste: true, note: '順手收在廢紙夾裡，它們就能再多當一次好幫手。' },
+          { label: '會盡量雙面使用，背面當計算或筆記紙', waste: false, note: '俐落！這疊紙今晚表現優異。' }
+        ],
+        why: '紙張生產需要伐木、製漿、漂白與烘乾。只用一面就丟棄，讓這份能源與水資源的利用率直接減半。',
+        impact: '提高原木與再生紙漿的需求，間接增加垃圾清運與焚化處理負擔。',
+        tip: '設立「雙面利用紙盒」，把單面印壞的文件留作筆記紙或草稿紙。'
+      },
+      {
+        id: 'printer',
+        name: '印表機',
+        icon: '🖨️',
+        tag: '過度列印',
+        question: '你是否經常列印不必要的文件或忘記設定雙面列印？',
+        options: [
+          { label: '經常一鍵列印，拿出來才發現印錯', waste: true, note: '「列印」鍵的聲音，聽起來有點像伐木機在遠方打哈欠。' },
+          { label: '有時懶得改成雙面或縮小排版', waste: true, note: '只要多點一下「雙面列印」，紙張消耗立刻少一半。' },
+          { label: '非必要不列印，優先使用電子檔閱讀', waste: false, note: '偵探給你按個讚：數位閱讀讓樹木多睡了好幾個安穩覺。' }
+        ],
+        why: '許多會議講義與網頁資料看過一次就被丟棄，未經過預覽或雙面設定更容易產生錯印廢紙。',
+        impact: '除了消耗紙漿，同時也消耗碳粉、墨水與印表機加熱定影所需的電力。',
+        tip: '列印前先「預覽列印」並預設雙面、兩頁合一，能用電子檔就不要印。'
+      },
+      {
+        id: 'chopsticks',
+        name: '免洗筷',
+        icon: '🥢',
+        tag: '一次性消耗',
+        question: '外食時，你是否習慣使用一次性免洗筷？',
+        options: [
+          { label: '是，覺得自備環保筷還要洗很麻煩', waste: true, note: '短短 15 分鐘的一頓飯，結束後這雙筷子就永遠退休了。' },
+          { label: '偶爾忘記帶環保餐具', waste: true, note: '放一雙在常背的包包或辦公室抽屜，就能救下很多雙免洗筷。' },
+          { label: '習慣自備可重複使用的餐具', waste: false, note: '優秀！偵探把你列入森林之友名單。' }
+        ],
+        why: '一次性竹木餐具壽命極短，卻需經歷砍伐、浸泡、削切、漂白與運輸等多重工序。',
+        impact: '大量一次性垃圾會造成掩埋與焚化壓力，且部分製程會使用化學藥劑處理。',
+        tip: '在包包與辦公桌各放一組輕巧的環保餐具，點外送時也記得勾選「不需餐具」。'
+      },
+      {
+        id: 'tissue',
+        name: '衛生紙',
+        icon: '🧻',
+        tag: '過量抽取',
+        question: '日常擦拭時，你是否經常一次抽取過多的衛生紙？',
+        options: [
+          { label: '是，習慣一次抽三四張覺得比較安心', waste: true, note: '手還沒乾，桌上的衛生紙已經堆成一座小雪山了。' },
+          { label: '擦水漬或擦桌子也全部都用衛生紙', waste: true, note: '抹布可以重複洗幾百次，但衛生紙只能出場幾秒鐘。' },
+          { label: '會依需求取用，擦桌子盡量改用抹布', waste: false, note: '非常務實又珍惜資源的好習慣！' }
+        ],
+        why: '衛生紙屬於一次性消耗品，使用後無法回收再造，每一抽都是單程票。',
+        impact: '過量抽取會加速紙漿消耗與垃圾產生。',
+        tip: '改用手帕、抹布處理日常清潔與擦手，並優先選擇具環保標章的再生衛生紙。'
+      },
+      {
+        id: 'furniture',
+        name: '木製桌椅',
+        icon: '🪑',
+        tag: '過早淘汰',
+        question: '面對仍可使用但稍微舊了的木製家具，你是否會直接丟棄？',
+        options: [
+          { label: '會，看膩了就想直接換新的', waste: true, note: '這張椅子還沒退休，只是還沒遇到願意替它上漆的人。' },
+          { label: '壞了一個小角落就懶得修直接丟掉', waste: true, note: '鎖緊一根螺絲，往往能讓家具多陪伴你五到十年。' },
+          { label: '會優先修理、轉贈或二手拍賣', waste: false, note: '這才是真正的永續偵探精神！' }
+        ],
+        why: '大型木製家具蘊含的木材量與加工運輸能源極高，過早淘汰是相當大的資源浪費。',
+        impact: '廢棄大型家具不易回收，最終多半遭到破碎與焚化。',
+        tip: '優先透過簡易修繕、二手轉讓或捐贈延續家具生命，新購時選擇來源永續的認證木材。'
+      },
+      {
+        id: 'bag',
+        name: '紙袋',
+        icon: '🛍️',
+        tag: '未重複利用',
+        question: '拿到狀態完好的紙袋後，你是否會直接丟進垃圾桶？',
+        options: [
+          { label: '是，家裡放著占空間就直接丟了', waste: true, note: '其實只要折平收進一個大紙袋裡，它就是下次裝東西的救星。' },
+          { label: '有時買東西忘了帶袋子又拿新的', waste: true, note: '紙袋的設計原本就足以承受多次重複使用。' },
+          { label: '會折好重複使用，購物自備環保袋', waste: false, note: '完美循環，沒有讓紙袋只上一次班。' }
+        ],
+        why: '厚磅數的紙袋需要更多紙漿與提繩加工，部分還覆有難以分離的塑膠膜。',
+        impact: '若只使用一次就丟棄，其生產成本反而比想像中更高。',
+        tip: '妥善保存完好紙袋重複使用，日常採買則攜帶耐用的布質環保袋。'
+      },
+      {
+        id: 'box',
+        name: '紙箱',
+        icon: '📦',
+        tag: '寄送與回收',
+        question: '網購拆完的紙箱，你是否會忽略壓平回收或重複寄送？',
+        options: [
+          { label: '經常直接塞進一般垃圾袋丟掉', waste: true, note: '厚紙板可是回收界的黃金選手，千萬別送錯地方。' },
+          { label: '偶爾沒壓平也沒撕除膠帶就丟回收', waste: true, note: '膠帶若未先撕除，會增加後續紙漿回收處理的難度。' },
+          { label: '會重複當收納或寄件箱，不再用時壓平回收', waste: false, note: '分類達人！偵探給你滿分評價。' }
+        ],
+        why: '瓦楞紙箱是非常適合重複利用與再生造紙的纖維來源。',
+        impact: '混入一般垃圾會讓可用纖維白白進入焚化爐。',
+        tip: '完整紙箱可再次寄物或收納，回收前記得移除塑膠膠帶並壓平捆綁。'
+      },
+      {
+        id: 'pencil',
+        name: '鉛筆',
+        icon: '✏️',
+        tag: '過度削耗',
+        question: '使用木頭鉛筆或文具時，你是否常還沒用完就丟棄？',
+        options: [
+          { label: '筆頭變短覺得不好握就直接丟掉', waste: true, note: '加上一個筆套延長器，它還能再幫你寫完好幾頁筆記。' },
+          { label: '買太多重複的文具，最後放到忘記', waste: true, note: '理性購買文具，才是對森林最溫柔的支持。' },
+          { label: '會盡量用到最後，或改用自動鉛筆', waste: false, note: '物盡其用，非常棒的態度！' }
+        ],
+        why: '每一支木質鉛筆都需要特定木材切割、上漆與加工而成。',
+        impact: '微小文具雖單價不高，但累積的製造與浪費同樣不可忽視。',
+        tip: '善用鉛筆延長套用到最後，或選購可替換筆芯的耐用文具。'
+      },
+      {
+        id: 'trash',
+        name: '垃圾桶',
+        icon: '🗑️',
+        tag: '資源錯置',
+        question: '丟棄可回收的紙類時，你是否常常沒有妥善分類？',
+        options: [
+          { label: '懶得分，紙張和一般垃圾全部丟一起', waste: true, note: '一旦沾到油污或食物湯汁，乾淨紙類就徹底失去重生的機會了。' },
+          { label: '分不清楚哪些是可回收紙類、哪些是紙容器', waste: true, note: '紙箱、報紙與一般紙類可回收，但沾油紙巾應丟一般垃圾。' },
+          { label: '確實區分紙類回收、紙容器與一般垃圾', waste: false, note: '偵探致敬！你的垃圾桶秩序井然。' }
+        ],
+        why: '紙類纖維只要沒有被油污污染，就可以透過回收系統重新製漿再利用。',
+        impact: '錯置分類會讓可再生資源被迫 incinerate（焚化），浪費原有森林資產。',
+        tip: '家中常備清楚的「紙類回收箱」，並將沾油紙張與一般紙類確實分開。'
+      }
+    ];
+
+    let userAnswers = {};
+
+    // 建立輕量飄落樹葉
+    function initFallingLeaves() {
+      const container = document.getElementById('fallingLeavesContainer');
+      if (!container) return;
+      const leaves = ['🍂', '🍁', '🍃'];
+      for (let i = 0; i < 8; i++) {
+        const el = document.createElement('span');
+        el.className = 'falling-leaf text-lg sm:text-xl';
+        el.textContent = leaves[i % leaves.length];
+        el.style.left = `${Math.random() * 96}%`;
+        el.style.animationDuration = `${11 + Math.random() * 10}s`;
+        el.style.animationDelay = `${Math.random() * 8}s`;
+        container.appendChild(el);
+      }
+    }
+
+    // 第一幕打字機動畫
+    const openingText = '一棵樹需要數年甚至數十年才能長成，但它製成的物品，卻可能在短短幾分鐘內被丟棄。究竟是誰，讓這些珍貴的資源白白消逝？';
+    let typeIdx = 0;
+
+    function runTypewriter() {
+      const el = document.getElementById('openingTypewriter');
+      if (!el) return;
+      el.textContent = '';
+      typeIdx = 0;
+      const timer = setInterval(() => {
+        el.textContent += openingText.charAt(typeIdx);
+        typeIdx++;
+        if (typeIdx >= openingText.length) clearInterval(timer);
+      }, 45);
+    }
+
+    // 切換幕次並套用「森林綠 → 枯葉土褐」色彩轉場
+    function goToAct(actNum) {
+      document.querySelectorAll('.act-section').forEach(sec => sec.classList.remove('active'));
+      const target = document.getElementById(`act-${actNum}`);
+      if (target) target.classList.add('active');
+
+      if (actNum >= 4) {
+        document.body.classList.add('state-deforest');
+      } else {
+        document.body.classList.remove('state-deforest');
+      }
+
+      document.querySelectorAll('.nav-pill').forEach(btn => {
+        const n = Number(btn.getAttribute('data-nav'));
+        if (n === actNum) {
+          btn.className = 'nav-pill px-2 py-1 rounded border border-[#d9a02b] bg-[#d9a02b] text-[#161412] font-bold';
+        } else if (n < actNum) {
+          btn.className = 'nav-pill px-2 py-1 rounded border border-[#f2e8d5]/60 text-[#f2e8d5]';
+        } else {
+          btn.className = 'nav-pill px-2 py-1 rounded border border-[#f2e8d5]/30 text-[#f2e8d5]/60';
+        }
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (actNum === 3) renderEvidenceBoard();
+      if (actNum === 4) renderTruthReport();
+      if (actNum === 5) renderEulogy();
+      if (actNum === 6) renderPledgeList();
+    }
+
+    function startInvestigation() { goToAct(2); }
+
+    // 放大鏡滑鼠追蹤
+    const scene = document.getElementById('crimeSceneContainer');
+    const lens = document.getElementById('magnifierLens');
+    if (scene && lens) {
+      scene.addEventListener('mousemove', (e) => {
+        const rect = scene.getBoundingClientRect();
+        lens.style.left = `${e.clientX - rect.left}px`;
+        lens.style.top = `${e.clientY - rect.top}px`;
+        lens.style.opacity = '1';
+      });
+      scene.addEventListener('mouseleave', () => { lens.style.opacity = '0'; });
+    }
+
+    function openQuestion(itemId) {
+      const item = ITEMS.find(i => i.id === itemId);
+      if (!item) return;
+
+      document.getElementById('modalIcon').textContent = item.icon;
+      document.getElementById('modalTitle').textContent = `嫌犯：${item.name}`;
+      document.getElementById('modalQuestion').textContent = item.question;
+
+      const optsEl = document.getElementById('modalOptions');
+      optsEl.innerHTML = '';
+
+      item.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'w-full text-left p-4 rounded-sm border-2 border-[#161412] bg-[#faf5e9] hover:bg-[#d9a02b] transition font-bold text-[#161412] flex items-center justify-between gap-3';
+        btn.innerHTML = `<span>${opt.label}</span><span class="font-mono-type text-xs opacity-70">選擇</span>`;
+        btn.onclick = () => selectAnswer(item, opt);
+        optsEl.appendChild(btn);
+      });
+
+      const modal = document.getElementById('questionModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeQuestionModal() {
+      const modal = document.getElementById('questionModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function selectAnswer(item, opt) {
+      userAnswers[item.id] = {
+        ...item,
+        chosenLabel: opt.label,
+        waste: opt.waste,
+        detectiveNote: opt.note
+      };
+
+      const hs = document.getElementById(`hs-${item.id}`);
+      if (hs) {
+        const inner = hs.querySelector('div');
+        if (inner) {
+          inner.classList.remove('hotspot-pulse');
+          inner.style.borderColor = opt.waste ? '#c84b28' : '#7da67d';
+          inner.style.background = opt.waste ? 'rgba(200, 75, 40, 0.38)' : 'rgba(125, 166, 125, 0.3)';
+        }
+      }
+
+      document.getElementById('detectiveSceneTip').textContent = opt.note;
+      const count = Object.keys(userAnswers).length;
+      document.getElementById('sceneProgressText').textContent = `${count} / 9`;
+      document.getElementById('toEvidenceBtn').disabled = count < 3;
+
+      closeQuestionModal();
+    }
+
+    // 渲染第三幕：證據牆
+    function renderEvidenceBoard() {
+      const grid = document.getElementById('evidenceGrid');
+      grid.innerHTML = '';
+      const answers = Object.values(userAnswers);
+      const wasteItems = answers.filter(a => a.waste);
+      const displayList = wasteItems.length > 0 ? wasteItems : answers;
+
+      document.getElementById('evidenceCountBadge').textContent = wasteItems.length;
+      const rotations = ['-rotate-2', 'rotate-1', '-rotate-1', 'rotate-2', '-rotate-3', 'rotate-1'];
+
+      displayList.forEach((ev, idx) => {
+        const rot = rotations[idx % rotations.length];
+        const card = document.createElement('div');
+        card.className = `polaroid ${rot} evidence-card`;
+        card.innerHTML = `
+          <div class="w-4 h-4 rounded-full bg-[#c84b28] border-2 border-[#161412] absolute -top-2 left-1/2 -translate-x-1/2 shadow"></div>
+          <div class="bg-[#122119] text-[#f2e8d5] h-32 flex flex-col items-center justify-center relative mb-3 overflow-hidden">
+            <span class="text-5xl">${ev.icon}</span>
+            ${ev.waste ? `<span class="absolute top-2 right-2 text-[10px] font-mono-type bg-[#c84b28] px-1.5 py-0.5 font-bold">${ev.tag}</span>` : `<span class="absolute top-2 right-2 text-[10px] font-mono-type bg-[#2d5a3f] px-1.5 py-0.5 font-bold">珍惜資源</span>`}
+            ${ev.waste ? `<div class="absolute inset-0 m-auto w-24 h-24 red-circle-highlight pointer-events-none"></div>` : ''}
+          </div>
+          <div class="flex items-center justify-between border-b border-[#161412]/20 pb-1 mb-2 gap-2">
+            <h4 class="font-black text-base">${ev.name}</h4>
+            <span class="font-mono-type text-[10px] font-bold text-[#c84b28]">${ev.waste ? '嫌疑成立' : '無罪'}</span>
+          </div>
+          <p class="text-xs text-[#161412]/80 leading-relaxed mb-2">你的供詞：「${ev.chosenLabel}」</p>
+          <p class="font-hand text-base text-[#2d5a3f] leading-tight">${ev.detectiveNote}</p>
+        `;
+        grid.appendChild(card);
+      });
+
+      setTimeout(drawRedStrings, 100);
+    }
+
+    function drawRedStrings() {
+      const svg = document.getElementById('redStringSvg');
+      const board = document.getElementById('evidenceBoard');
+      if (!svg || !board) return;
+      svg.innerHTML = '';
+      const cards = Array.from(board.querySelectorAll('.evidence-card'));
+      if (cards.length < 2) return;
+
+      const boardRect = board.getBoundingClientRect();
+      for (let i = 0; i < cards.length - 1; i++) {
+        const a = cards[i].getBoundingClientRect();
+        const b = cards[i + 1].getBoundingClientRect();
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', a.left - boardRect.left + a.width / 2);
+        line.setAttribute('y1', a.top - boardRect.top + 8);
+        line.setAttribute('x2', b.left - boardRect.left + b.width / 2);
+        line.setAttribute('y2', b.top - boardRect.top + 8);
+        line.setAttribute('stroke', '#c84b28');
+        line.setAttribute('stroke-width', '2.5');
+        line.setAttribute('opacity', '0.85');
+        svg.appendChild(line);
+      }
+    }
+
+    window.addEventListener('resize', () => {
+      if (document.getElementById('act-3').classList.contains('active')) drawRedStrings();
+    });
+
+    // 渲染第四幕：真相報告
+    function renderTruthReport() {
+      const answers = Object.values(userAnswers);
+      const wasteItems = answers.filter(a => a.waste);
+
+      const stamp = document.getElementById('caseClosedStamp');
+      stamp.classList.remove('stamp-animate');
+      void stamp.offsetWidth;
+      stamp.classList.add('stamp-animate');
+
+      const summaryBox = document.getElementById('truthSummaryBox');
+      if (wasteItems.length === 0) {
+        summaryBox.innerHTML = `<p class="font-bold text-lg text-[#7da67d]">調查結論：模範森林守護者！</p><p class="text-sm mt-1 text-[#f2e8d5]/90">偵探檢查了書房、辦公室與餐桌，沒有發現明顯的木材資源浪費。你非常珍惜每一份來自森林的禮物。</p>`;
+      } else {
+        summaryBox.innerHTML = `<p class="font-bold text-lg text-[#d9a02b]">調查結論：共發現 ${wasteItems.length} 項木材與紙張流失熱點</p><p class="text-sm mt-1 text-[#f2e8d5]/90">資源浪費往往藏在「只用一面、拿一下就好、懶得修直接丟」的習慣裡。以下為依據你實際作答產生的分析報告。</p>`;
+      }
+
+      const list = document.getElementById('truthAnalysisList');
+      list.innerHTML = '';
+      const targetItems = wasteItems.length > 0 ? wasteItems : answers;
+
+      targetItems.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'p-4 sm:p-5 bg-[#faf5e9] border-2 border-[#161412] rounded-sm shadow-[4px_4px_0_#161412]';
+        div.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <h4 class="font-black text-lg flex items-center gap-2">${item.icon} ${item.name}</h4>
+            <span class="font-mono-type text-xs font-bold px-2 py-0.5 ${item.waste ? 'bg-[#c84b28] text-white' : 'bg-[#2d5a3f] text-white'}">
+              ${item.waste ? item.tag : '習慣良好'}
+            </span>
+          </div>
+          <p class="text-sm text-[#161412] mb-2"><strong>浪費原因：</strong>${item.why}</p>
+          <p class="text-sm text-[#161412] mb-2"><strong>環境與資源影響：</strong>${item.impact}</p>
+          <p class="text-sm text-[#2d5a3f] font-bold"><strong>延長使用與改善方法：</strong>${item.tip}</p>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    // 渲染第五幕：告別式
+    function renderEulogy() {
+      const answers = Object.values(userAnswers);
+      const wasteNames = answers.filter(a => a.waste).map(a => a.name);
+      const el = document.getElementById('eulogyText');
+
+      const remainPct = Math.max(18, Math.round(100 - wasteNames.length * 9));
+      const bar = document.getElementById('forestLevelBar');
+      const pctText = document.getElementById('forestLevelPercent');
+      bar.style.width = '100%';
+      pctText.textContent = '100%';
+
+      setTimeout(() => {
+        bar.style.width = `${remainPct}%`;
+        pctText.textContent = `${remainPct}%`;
+      }, 250);
+
+      if (wasteNames.length === 0) {
+        el.innerHTML = `今天我們聚集在這座安靜的樹樁前，不是為了哀悼，而是為了致敬。<br>感謝你在<strong>所有日常細節裡</strong>，都珍惜了來自森林的每一份資源。`;
+      } else {
+        const joined = wasteNames.join('、');
+        el.innerHTML = `親愛的木材資源，你曾花費漫長歲月在陽光與雨水中累積出一圈圈年輪，經歷採伐、加工與運輸才來到我們手中，卻因為我們在 <strong>${joined}</strong> 上的一時疏忽與習以為常，在尚未被充分利用之前，就匆忙地走向了垃圾桶。<br><br>在樹樁與落葉之間，我們向你致歉。安息吧，曾經未被善待的每一份森林禮物。`;
+      }
+    }
+
+    // 渲染第六幕：承諾清單
+    function renderPledgeList() {
+      const container = document.getElementById('pledgeList');
+      container.innerHTML = '';
+
+      const pledges = [
+        '紙張雙面使用及列印，背面留作草稿紙',
+        '減少不必要的紙製品消耗，改用電子檔或抹布',
+        '自備可重複使用的環保餐具，減少免洗筷',
+        '延長木製家具的使用壽命，避免過早淘汰',
+        '優先修理、捐贈或轉售仍可使用的家具',
+        '重複利用紙箱與紙袋，回收前先撕除膠帶壓平',
+        '妥善進行紙類資源回收，不與油污垃圾混裝',
+        '新購木製品時，優先選擇來源永續的產品'
+      ];
+
+      pledges.forEach(text => {
+        const label = document.createElement('label');
+        label.className = 'flex items-start gap-3 p-4 rounded-sm border-2 border-[#161412] bg-[#faf5e9] cursor-pointer hover:bg-[#d9a02b]/25 transition';
+        label.innerHTML = `
+          <input type="checkbox" class="pledge-check mt-1 w-5 h-5 accent-[#2d5a3f]" value="${text}">
+          <span class="font-bold text-[#161412] text-sm sm:text-base">${text}</span>
+        `;
+        container.appendChild(label);
+      });
+
+      document.getElementById('pledgeResult').classList.add('hidden');
+      document.getElementById('sproutSvg').classList.remove('alive');
+    }
+
+    function submitPledge() {
+      const checked = document.querySelectorAll('.pledge-check:checked');
+      const resultBox = document.getElementById('pledgeResult');
+      const textBox = document.getElementById('pledgeResultText');
+      const sprout = document.getElementById('sproutSvg');
+
+      resultBox.classList.remove('hidden');
+
+      if (checked.length === 0) {
+        sprout.classList.remove('alive');
+        textBox.innerHTML = `<p class="font-bold text-[#d9a02b]">偵探提醒：</p><p class="text-sm mt-1">請至少勾選一項資源珍惜行動，為下一片森林種下希望的種子。</p>`;
+        return;
+      }
+
+      textBox.innerHTML = `
+        <p class="font-mono-type text-xs text-[#d9a02b] tracking-widest">PLEDGE ACCEPTED — 承諾生效</p>
+        <p class="font-black text-lg mt-1">你已立下 ${checked.length} 項資源珍惜承諾！</p>
+        <p class="text-sm mt-1 text-[#f2e8d5]/90">一顆新的樹苗正因為你的決定而發芽。謝謝你參與《能源告別式：木材篇》。</p>
+      `;
+
+      setTimeout(() => {
+        sprout.classList.add('alive');
+      }, 100);
+    }
+
+    function restartInvestigation() {
+      userAnswers = {};
+      document.getElementById('sceneProgressText').textContent = '0 / 9';
+      document.getElementById('toEvidenceBtn').disabled = true;
+      document.getElementById('detectiveSceneTip').textContent = '從一張單面紙到一張舊椅子，每一件木製品都在訴說森林的故事。';
+
+      ITEMS.forEach(item => {
+        const hs = document.getElementById(`hs-${item.id}`);
+        if (hs) {
+          const inner = hs.querySelector('div');
+          if (inner) {
+            inner.classList.add('hotspot-pulse');
+            inner.style.borderColor = '#d9a02b';
+            inner.style.background = '';
+          }
+        }
+      });
+
+      goToAct(1);
+      runTypewriter();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initFallingLeaves();
+      runTypewriter();
+    });
+  </script>
+</body>
+</html>
